@@ -65,7 +65,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 @media(max-width:900px){.week{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.day{scroll-snap-align:start}}
 @media(max-width:600px){.week{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible}.day{min-height:0}.day.empty .none{display:none}}
 </style>
-<section class="band"><div class="wrap">
+<section data-tab="semana" class="band"><div class="wrap">
   <div class="wkbar"><h2 id="wkT"></h2><div class="nav"><button data-a="wk" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="wk0">Hoje</button><button data-a="wk" data-n="1" aria-label="Próxima semana">›</button></div></div>
   <div class="alerts" id="wkA"></div>
   <div class="week" id="week"></div>
@@ -79,7 +79,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 .blk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 0 4px}
 @media(max-width:760px){.tl{flex-direction:column}.seg{min-height:0;flex-direction:row;align-items:center;gap:8px}}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap">
+<section data-tab="rodizios" class="band" style="padding-top:0"><div class="wrap">
   <h2 style="margin-bottom:12px">Rodízios</h2>
   <div class="blk"><span>Clínica Cirúrgica · 15/02 a 25/04</span><span>Clínica Médica · 26/04 a 03/07</span></div>
   <div class="tl" id="tl"></div>
@@ -95,7 +95,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 .pd .big{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;color:var(--c)}
 .info{background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:600}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+<section data-tab="rodizios" class="band" style="padding-top:0"><div class="wrap"><div class="card">
   <h2 style="margin-bottom:6px">Estudo antes de cada rodízio</h2>
   <p class="mut small" style="margin:0 0 10px">A ideia é chegar em cada rodízio já com os temas principais estudados. A sugestão é estudar nas 2 semanas antes de ele começar. Os temas vêm sugeridos; marque, apague e acrescente os seus.</p>
   <div class="pc" id="pc"></div>
@@ -113,7 +113,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{font-weight:400;font-size:14px;border-style:dashed}
 .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap two">
+<section data-tab="tarefas" class="band" style="padding-top:0"><div class="wrap two">
   <div class="card">
     <div class="hd"><h2>Pendências</h2><select id="pRot" aria-label="Filtrar por rodízio"></select></div>
     <form class="row" id="fP"><input type="text" id="pT" placeholder="Ex.: apresentar caso clínico" required aria-label="Pendência">
@@ -137,7 +137,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 .cd small{font-size:13px;font-weight:600;color:#e0453a;white-space:nowrap}.cd .pv{color:#c2185b}.cd.hv{border-width:2px}
 .ed{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}.ed label{font-size:13px;color:var(--mut);display:grid;gap:2px}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap two">
+<section data-tab="plantoes" class="band" style="padding-top:0"><div class="wrap two">
   <div class="card">
     <div class="hd"><h2>Escala de plantões</h2><div class="row"><button data-a="cm" data-n="-1" aria-label="Mês anterior">‹</button><b id="cT" class="nw"></b><button data-a="cm" data-n="1" aria-label="Próximo mês">›</button></div></div>
     <p class="mut small" style="margin:0 0 10px">Toque num dia vazio para marcar plantão com o padrão abaixo. Toque num plantão para editar, mover ou apagar.</p>
@@ -152,7 +152,7 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
   </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+<section data-tab="mais" class="band" style="padding-top:0"><div class="wrap"><div class="card">
   <h2 style="margin-bottom:6px">Horários fixos</h2>
   <p class="mut small" style="margin:0 0 10px" id="fxN">Modelo inicial — troque pelos seus horários reais do rodízio.</p>
   <form class="row" id="fF">
@@ -164,13 +164,25 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
   <div id="fL" style="margin-top:8px"></div>
 </div></div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+<section data-tab="mais" class="band" style="padding-top:0"><div class="wrap"><div class="card">
   <h2 style="margin-bottom:6px">Calendário e backup</h2>
   <p class="small" style="margin:0 0 6px">O botão do calendário gera um arquivo com rodízios, plantões, provas e prazos, e os horários fixos. No iPhone, abra pelo Safari e toque em “Adicionar todos”. Depois de mudar a escala, gere de novo e adicione só os eventos novos.</p>
   <p class="mut small" style="margin:0 0 10px">Seus dados ficam salvos só neste aparelho. Baixe um backup de vez em quando, e use “Restaurar” para levar tudo para outro aparelho ou recuperar depois de limpar o navegador.</p>
   <div class="row"><button class="pri" data-a="ics">Adicionar ao Calendário (Apple/Google)</button><button data-a="bkOut">Baixar backup</button><label class="row" style="gap:6px"><button type="button" data-a="bkPick">Restaurar backup</button><input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="small mut" id="bkMsg"></span></div>
 </div></div></section>
-
+<style>
+section[data-tab]{display:none;padding-top:clamp(18px,3vw,32px)!important}section[data-tab].on{display:block}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{padding-bottom:16px!important}.top h1{font-size:clamp(22px,3.4vw,36px)!important}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{border:0;border-radius:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);padding:6px 2px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page]{color:var(--dom)}.tabbar button[aria-current=page] svg{stroke-width:2.4}
+@media(max-width:600px){.top .sub{display:none}.top .wrap{gap:6px}.now b{font-size:18px!important}.now .cdn{font-size:13px}#st{margin-top:4px}body:not([data-tab=semana]) .now{display:none}}
+@media(prefers-color-scheme:dark){.tabbar button[aria-current=page]{color:#7fb2ee}}
+@media(min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)}}
+</style>
+<nav class="tabbar" aria-label="Seções"><button data-a="tab" data-t="semana" aria-label="Semana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Semana</span></button><button data-a="tab" data-t="rodizios" aria-label="Rodízios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="2"/></svg><span>Rodízios</span></button><button data-a="tab" data-t="tarefas" aria-label="Tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg><span>Tarefas</span></button><button data-a="tab" data-t="plantoes" aria-label="Plantões"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>Plantões</span></button><button data-a="tab" data-t="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button></nav>
 <script>
 {
 const T={enf:['Enfermaria','#2f6fde'],amb:['Ambulatório','#0e9488'],pla:['Plantão','#e0453a'],aula:['Aula','#7c5ce0'],est:['Estudo','#c98204'],desc:['Descanso','#7d8b9c'],acad:['Academia','#2f9e5b'],prova:['Prova','#c2185b'],prazo:['Prazo','#b45309'],fer:['Feriado','#64748b']};
@@ -283,7 +295,7 @@ function rWeek(){
 function rTl(){
   const i=rotAt(TODAY);
   $('tl').innerHTML=ROT.map((r,j)=>`<button class="seg${j===i?' cur':''}${r[4]<TODAY?' past':''}" style="--d:${diff(r[3],r[4])+1};--c:${r[5]}" data-a="rot" data-n="${j}" aria-label="${esc(r[0])}, ${fm(r[3])} a ${fm(r[4])}">${esc(r[0])}<em>${fm(r[3])}–${fm(r[4])}</em></button>`).join('');
-  const r=ROT[pRot];$('tlInfo').textContent=`${r[0]} (${r[1]}), ${fm(r[3])} a ${fm(r[4])} · Preceptoria: ${r[2]}. Toque num rodízio para ir à semana dele.`;
+  const r=ROT[pRot];$('tlInfo').textContent=`${r[0]} (${r[1]}), ${fm(r[3])} a ${fm(r[4])} · Preceptoria: ${r[2]}. Toque num rodízio para ver os temas dele.`;
 }
 function rPend(){
   $('pRot').innerHTML=ROT.map((r,j)=>`<option value="${j}"${j===pRot?' selected':''}>${esc(r[0])}</option>`).join('')+`<option value="-1"${pRot===-1?' selected':''}>Todas</option>`;
@@ -325,10 +337,11 @@ function render(){rNow();rWeek();rTl();rPrep();rPend();rMetas();rCal();rHv();rFx
   $('leg').innerHTML=Object.values(T).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join('')}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,id=b.dataset.id;
+  if(a==='tab'){tab(b.dataset.t);return}
   if(a==='wk'){view=add(view,7*n);render()}
   else if(a==='wk0'){view=clampW(new Date());render()}
-  else if(a==='rot'){pRot=n;prepSel=n;view=mon(P(ROT[n][3]));const d=P(ROT[n][3]);cm=new Date(d.getFullYear(),d.getMonth(),1);$('pD').value='';render()}
-  else if(a==='goW'){view=P(b.dataset.d);render();$('week').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='rot'){pRot=n;prepSel=n;view=mon(P(ROT[n][3]));const d=P(ROT[n][3]);cm=new Date(d.getFullYear(),d.getMonth(),1);$('pD').value='';render();$('pc').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='goW'){view=P(b.dataset.d);render();tab('semana')}
   else if(a==='cm'){cm=new Date(cm.getFullYear(),cm.getMonth()+n,1);render()}
   else if(a==='day'){const s=b.dataset.d,ex=S.plantoes.find(p=>p.d===s);
     if(ex){sel=sel===ex.id?null:ex.id;render()}
@@ -339,7 +352,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='mDel')mut('metas',()=>{const k=Y(view);S.metas[k]=(S.metas[k]||[]).filter(m=>m.id!==id)})
   else if(a==='mSug')mut('metas',()=>{const k=Y(view);(S.metas[k]=S.metas[k]||[]).push({id:uid(),t:b.dataset.t,done:false})})
   else if(a==='copyM')mut('metas',()=>{const k=Y(view),pv=S.metas[Y(add(view,-7))]||[],cur=S.metas[k]=S.metas[k]||[];pv.forEach(m=>{if(!cur.some(c=>c.t===m.t))cur.push({id:uid(),t:m.t,done:false})})})
-  else if(a==='prep'){prepSel=n;render();if(b.dataset.go)$('pc').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(a==='prep'){prepSel=n;render();if(b.dataset.go)tab('rodizios')}
   else if(a==='prDel')mut('prep',()=>{S.prep[prepSel]=own(prepSel).filter(x=>x.id!==id)})
   else if(a==='bkOut'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='agenda-internato-backup-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('bkMsg').textContent='Backup baixado.'}
   else if(a==='ics'){
@@ -390,6 +403,11 @@ async function boot(){
   }catch(e){clearTimeout(tm);local()}
 }
 render();boot();
+const TABS=['semana','rodizios','tarefas','plantoes','mais'];
+function tab(t,noHash){if(!TABS.includes(t))t='semana';document.querySelectorAll('section[data-tab]').forEach(s=>s.classList.toggle('on',s.dataset.tab===t));document.querySelectorAll('.tabbar button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.body.dataset.tab=t;if(!noHash&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>tab(location.hash.slice(1),true));
+tab(location.hash.slice(1),true);
+
 }
 </script>
 </body>

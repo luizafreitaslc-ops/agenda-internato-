@@ -165,9 +165,10 @@ button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focu
 </div></div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap"><div class="card">
-  <h2 style="margin-bottom:6px">Backup</h2>
+  <h2 style="margin-bottom:6px">Calendário e backup</h2>
+  <p class="small" style="margin:0 0 6px">O botão do calendário gera um arquivo com rodízios, plantões, provas e prazos, e os horários fixos. No iPhone, abra pelo Safari e toque em “Adicionar todos”. Depois de mudar a escala, gere de novo e adicione só os eventos novos.</p>
   <p class="mut small" style="margin:0 0 10px">Seus dados ficam salvos só neste aparelho. Baixe um backup de vez em quando, e use “Restaurar” para levar tudo para outro aparelho ou recuperar depois de limpar o navegador.</p>
-  <div class="row"><button data-a="bkOut">Baixar backup</button><label class="row" style="gap:6px"><button type="button" data-a="bkPick">Restaurar backup</button><input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="small mut" id="bkMsg"></span></div>
+  <div class="row"><button class="pri" data-a="ics">Adicionar ao Calendário (Apple/Google)</button><button data-a="bkOut">Baixar backup</button><label class="row" style="gap:6px"><button type="button" data-a="bkPick">Restaurar backup</button><input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="small mut" id="bkMsg"></span></div>
 </div></div></section>
 
 <script>
@@ -341,6 +342,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='prep'){prepSel=n;render();if(b.dataset.go)$('pc').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(a==='prDel')mut('prep',()=>{S.prep[prepSel]=own(prepSel).filter(x=>x.id!==id)})
   else if(a==='bkOut'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='agenda-internato-backup-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('bkMsg').textContent='Backup baixado.'}
+  else if(a==='ics'){
+    const e=s=>String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+    const D=s=>s.replace(/-/g,''),DT=(s,t)=>D(s)+'T'+t.replace(':','')+'00',st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda Internato//PT','CALSCALE:GREGORIAN','X-WR-CALNAME:Internato 2027.1'];
+    const ev=(id,f)=>{L.push('BEGIN:VEVENT','UID:'+id+'@agenda-internato','DTSTAMP:'+st,...f,'END:VEVENT')};
+    ROT.forEach((r,j)=>ev('rot'+j,['DTSTART;VALUE=DATE:'+D(r[3]),'DTEND;VALUE=DATE:'+D(Y(add(P(r[4]),1))),'SUMMARY:'+e('Rodízio: '+r[0]+' ('+r[1]+')'),'DESCRIPTION:'+e('Preceptoria: '+r[2]),'TRANSP:TRANSPARENT']));
+    S.plantoes.forEach(p=>{const[a,b]=p.s.split(':').map(Number),d=new Date(P(p.d).getFullYear(),P(p.d).getMonth(),P(p.d).getDate(),a,b+p.h*60);
+      ev('pl'+p.id,['DTSTART:'+DT(p.d,p.s),'DTEND:'+DT(Y(d),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')),'SUMMARY:'+e('Plantão '+p.h+'h'),...(p.loc?['LOCATION:'+e(p.loc)]:[])])});
+    S.pend.filter(p=>!p.done).forEach(p=>ev('pd'+p.id,['DTSTART;VALUE=DATE:'+D(p.d),'DTEND;VALUE=DATE:'+D(Y(add(P(p.d),1))),'SUMMARY:'+e((PK[p.k]||'Prazo')+': '+p.t),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(p.t),'TRIGGER:-P1D','END:VALARM']));
+    const BD=['SU','MO','TU','WE','TH','FR','SA'];
+    S.fixos.forEach(f=>{let d=P(START);while(!f.days.includes(d.getDay()))d=add(d,1);const s=Y(d),rr='RRULE:FREQ=WEEKLY;BYDAY='+f.days.map(x=>BD[x]).join(',')+';UNTIL='+D(END)+'T235959';
+      ev('fx'+f.id,f.s&&f.e?['DTSTART:'+DT(s,f.s),'DTEND:'+DT(s,f.e),rr,'SUMMARY:'+e(f.t)]:['DTSTART;VALUE=DATE:'+D(s),'DTEND;VALUE=DATE:'+D(Y(add(d,1))),rr,'SUMMARY:'+e(f.t),'TRANSP:TRANSPARENT'])});
+    L.push('END:VCALENDAR');
+    const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='internato-2027.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('bkMsg').textContent='Arquivo do calendário gerado.'}
   else if(a==='bkPick')$('bkIn').click()
   else if(a==='fDay'){fDays=fDays.includes(n)?fDays.filter(d=>d!==n):[...fDays,n];rFx()}
   else if(a==='fDel')mut('fixos',()=>{S.fixos=S.fixos.filter(f=>f.id!==id);dirtyFx=true})

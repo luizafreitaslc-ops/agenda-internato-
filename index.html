@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda do Internato</title>
+<meta name="claude:search" content="Agenda interativa de internato de medicina, com a semana em colunas coloridas por tipo de atividade, a linha do tempo dos rodízios e quanto falta para o próximo. Dá para marcar e mover plantões num calendário, anotar pendências com prazo acompanhar metas de estudo da semana e estudar os temas de cada rodízio antes dele começar. Avisa quando a semana fica pesada. Funciona como planner, cronograma ou escala do internato.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b4d86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Internato">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE: calma e clínica, como um quadro de escala bem cuidado de posto de enfermagem.
+   IDEA: a folha de escala semanal do hospital, com os blocos de cada atividade nas cores do serviço.
+   PICTURE: a semana em sete colunas, com horários grandes à esquerda de cada bloco.
+   COLOUR and TYPE: azul-cirúrgico dominante, branco, coral para alerta; Figtree 800/600/400.
+   LAYOUT: faixa azul com o rodízio atual, a semana, a linha dos rodízios, depois pendências, metas, plantões e horários fixos. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e141c);--card:light-dark(#fff,#17202b);--ink:light-dark(#13202f,#e5ecf4);--mut:light-dark(#566577,#9babbd);--line:light-dark(#d9e1ea,#29384a);--dom:light-dark(#1b4d86,#163a64);--acc:light-dark(#d9441f,#ff7a59);--soft:light-dark(#e8f0fa,#1b2a3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}h2{font-size:22px;font-weight:800}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 10px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--dom);color:#fff;border-color:transparent}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:13px}.nw{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--dom);color:#fff;padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top))}.top .wrap{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,44px);font-weight:800}.top .sub{opacity:.85;margin-top:6px}
+.now{max-width:520px}.now b{font-size:clamp(22px,3vw,30px);display:block;line-height:1.15}.now .cdn{font-size:15px;opacity:.9;margin-top:4px}
+#st{display:inline-flex;gap:6px;align-items:center;font-size:13px;opacity:.85;margin-top:10px}#st i{width:8px;height:8px;border-radius:50%;background:#9fd0ff}
+</style>
+<header class="band top"><div class="wrap">
+  <div><h1>Meu internato 2027.1</h1>
+  <div class="sub">PUCPR · 9º período · Divisão A — Grupo 4 nas cirúrgicas, Grupo 9 na Clínica Médica</div>
+  <div id="st"><i></i><span>Carregando seus dados…</span></div></div>
+  <div class="now" id="now"></div>
+</div></header>
+
+<style>
+.wkbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wkbar .nav{display:flex;gap:6px}.wkbar h2 small{display:block;font-size:15px;font-weight:600;color:var(--mut);margin-top:4px}
+.alerts{display:grid;gap:6px;margin-bottom:12px}.al{background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:8px;padding:8px 12px;font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-height:220px}
+.day.today{border:2px solid var(--dom)}.day.off{opacity:.6}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding-inline:2px}.dh b{font-size:15px}.dh span{font-size:13px;color:var(--mut)}
+.ev{background:color-mix(in srgb,var(--c) 15%,var(--card));border-radius:8px;padding:6px 8px;margin-bottom:6px}
+.ev .h{font-weight:800;font-size:15px;color:var(--c);white-space:nowrap;line-height:1.3}.ev .h small{font-weight:600;font-size:13px;opacity:.85}
+.ev .t{font-size:14px;line-height:1.3;overflow-wrap:break-word;hyphens:auto}.ev .t small{display:block;color:var(--mut);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+@media(max-width:900px){.week{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.day{scroll-snap-align:start}}
+@media(max-width:600px){.week{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible}.day{min-height:0}.day.empty .none{display:none}}
+</style>
+<section class="band"><div class="wrap">
+  <div class="wkbar"><h2 id="wkT"></h2><div class="nav"><button data-a="wk" data-n="-1" aria-label="Semana anterior">‹</button><button data-a="wk0">Hoje</button><button data-a="wk" data-n="1" aria-label="Próxima semana">›</button></div></div>
+  <div class="alerts" id="wkA"></div>
+  <div class="week" id="week"></div>
+  <div class="legend" id="leg"></div>
+</div></section>
+
+<style>
+.tl{display:flex;gap:3px;border-radius:10px;overflow:hidden}
+.seg{flex:var(--d);background:color-mix(in srgb,var(--c) 22%,var(--card));border:0;border-radius:0;padding:10px 6px;text-align:left;min-height:72px;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;font-size:13px;line-height:1.2}
+.seg.cur{background:var(--c);color:#fff}.seg.past{opacity:.55}.seg em{font-style:normal;font-weight:400;opacity:.85;font-size:13px}
+.blk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 0 4px}
+@media(max-width:760px){.tl{flex-direction:column}.seg{min-height:0;flex-direction:row;align-items:center;gap:8px}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="margin-bottom:12px">Rodízios</h2>
+  <div class="blk"><span>Clínica Cirúrgica · 15/02 a 25/04</span><span>Clínica Médica · 26/04 a 03/07</span></div>
+  <div class="tl" id="tl"></div>
+  <p class="mut small" id="tlInfo"></p>
+</div></section>
+
+<style>
+.pc{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.pc button{flex:none;scroll-snap-align:start;text-align:left;font-size:14px;display:grid;gap:4px;min-width:118px;padding:8px 10px}
+.pc button[aria-pressed=true]{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.pc .mb{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}.pc .mb i{display:block;height:100%;background:var(--c)}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;margin-top:12px}@media(max-width:760px){.pd{grid-template-columns:minmax(0,1fr)}}
+.pd .big{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;color:var(--c)}
+.info{background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:600}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+  <h2 style="margin-bottom:6px">Estudo antes de cada rodízio</h2>
+  <p class="mut small" style="margin:0 0 10px">A ideia é chegar em cada rodízio já com os temas principais estudados. A sugestão é estudar nas 2 semanas antes de ele começar. Os temas vêm sugeridos; marque, apague e acrescente os seus.</p>
+  <div class="pc" id="pc"></div>
+  <div class="pd" id="pdv"></div>
+</div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input[type=text]{flex:1 1 180px}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--dom)}.li .x{margin-left:auto;min-height:36px;padding:2px 10px;color:var(--mut)}
+.li .tx{flex:1;overflow-wrap:anywhere}.li.done .tx{text-decoration:line-through;color:var(--mut)}.li .due{font-size:13px;white-space:nowrap;font-weight:600}.late{color:var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--c);margin-right:6px}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--dom)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{font-weight:400;font-size:14px;border-style:dashed}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <div class="hd"><h2>Pendências</h2><select id="pRot" aria-label="Filtrar por rodízio"></select></div>
+    <form class="row" id="fP"><input type="text" id="pT" placeholder="Ex.: apresentar caso clínico" required aria-label="Pendência">
+      <select id="pK" aria-label="Tipo"><option value="evolucao">Evolução</option><option value="apresentacao">Apresentação</option><option value="prova">Prova</option><option value="trabalho">Trabalho</option><option value="outro">Outro</option></select>
+      <input type="date" id="pD" required aria-label="Prazo"><button class="pri">Adicionar</button></form>
+    <div id="pL" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>Metas da semana</h2><button data-a="copyM">Copiar da semana anterior</button></div>
+    <div class="mut small" id="mW"></div><div class="bar"><i id="mB" style="width:0"></i></div>
+    <form class="row" id="fM"><input type="text" id="mT" placeholder="Ex.: 150 questões de cirurgia" required aria-label="Meta"><button class="pri">Adicionar</button></form>
+    <div id="mL" style="margin-top:8px"></div>
+    <div class="chips" id="mS"></div>
+  </div>
+</div></section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .wd{font-size:13px;color:var(--mut);text-align:center;padding-bottom:4px}
+.cd{min-height:58px;border-radius:8px;padding:4px 6px;text-align:left;display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:14px;background:var(--card)}
+.cd.out{visibility:hidden}.cd.pl{background:color-mix(in srgb,#e0453a 20%,var(--card));border-color:#e0453a}.cd.sel{outline:3px solid var(--dom)}
+.cd small{font-size:13px;font-weight:600;color:#e0453a;white-space:nowrap}.cd .pv{color:#c2185b}.cd.hv{border-width:2px}
+.ed{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}.ed label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <div class="hd"><h2>Escala de plantões</h2><div class="row"><button data-a="cm" data-n="-1" aria-label="Mês anterior">‹</button><b id="cT" class="nw"></b><button data-a="cm" data-n="1" aria-label="Próximo mês">›</button></div></div>
+    <p class="mut small" style="margin:0 0 10px">Toque num dia vazio para marcar plantão com o padrão abaixo. Toque num plantão para editar, mover ou apagar.</p>
+    <div class="row small" style="margin-bottom:10px"><label>Início <input type="time" id="dS" value="19:00"></label><label>Duração <select id="dH"><option>6</option><option selected>12</option><option>24</option></select> h</label><input type="text" id="dL" placeholder="Local (opcional)" aria-label="Local padrão"></div>
+    <div class="cal" id="cal"></div>
+    <div id="ed"></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom:6px">Semanas com alerta</h2>
+    <p class="mut small" style="margin:0 0 8px">Três ou mais plantões, plantões em dias seguidos ou plantão na véspera de prova.</p>
+    <div id="hv"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+  <h2 style="margin-bottom:6px">Horários fixos</h2>
+  <p class="mut small" style="margin:0 0 10px" id="fxN">Modelo inicial — troque pelos seus horários reais do rodízio.</p>
+  <form class="row" id="fF">
+    <div class="row" id="fD" role="group" aria-label="Dias"></div>
+    <input type="time" id="fS" aria-label="Início"><input type="time" id="fE" aria-label="Fim">
+    <select id="fK" aria-label="Tipo"></select><input type="text" id="fT" placeholder="Descrição" required aria-label="Descrição"><button class="pri">Adicionar</button>
+  </form>
+  <p class="mut small" style="margin:6px 0 0">Deixe o horário em branco para “dia todo”.</p>
+  <div id="fL" style="margin-top:8px"></div>
+</div></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card">
+  <h2 style="margin-bottom:6px">Backup</h2>
+  <p class="mut small" style="margin:0 0 10px">Seus dados ficam salvos só neste aparelho. Baixe um backup de vez em quando, e use “Restaurar” para levar tudo para outro aparelho ou recuperar depois de limpar o navegador.</p>
+  <div class="row"><button data-a="bkOut">Baixar backup</button><label class="row" style="gap:6px"><button type="button" data-a="bkPick">Restaurar backup</button><input type="file" id="bkIn" accept="application/json,.json" hidden></label><span class="small mut" id="bkMsg"></span></div>
+</div></div></section>
+
+<script>
+{
+const T={enf:['Enfermaria','#2f6fde'],amb:['Ambulatório','#0e9488'],pla:['Plantão','#e0453a'],aula:['Aula','#7c5ce0'],est:['Estudo','#c98204'],desc:['Descanso','#7d8b9c'],acad:['Academia','#2f9e5b'],prova:['Prova','#c2185b'],prazo:['Prazo','#b45309'],fer:['Feriado','#64748b']};
+const PK={evolucao:'Evolução',apresentacao:'Apresentação',prova:'Prova',trabalho:'Trabalho',outro:'Outro'};
+const ROT=[
+ ['Cirurgia Vascular','ISCAL','Dr. Ricardo Bernardo','2027-02-15','2027-02-28','#b23a48'],
+ ['Urologia','HE','Dr. Emerson Gergório','2027-03-01','2027-03-14','#c2622d'],
+ ['Anestesiologia','HE','Dr. Paulo Herrera','2027-03-15','2027-03-28','#a0782a'],
+ ['Cirurgia Geral','HE','Dr. Emanuel Gois, Dr. Helio Batistella, Dr. Naja Nabut','2027-03-29','2027-04-11','#8d3b8f'],
+ ['Ortopedia','HE','Dr. Carlos Motooka','2027-04-12','2027-04-25','#5b4fb5'],
+ ['Neurologia','HE','Dr. Victor Hugo Tolotto, Dr. Gabriel Rossi, Dr. Lucio Baena','2027-04-26','2027-05-09','#2f6fde'],
+ ['Nefrologia','HE','Dra. Julia Martins, Dra. Liz Yumi Saguti','2027-05-10','2027-05-23','#0e8aa8'],
+ ['Clínica Médica','HE','Dr. Philipe Quagliato Belinati','2027-05-24','2027-06-06','#0e9488'],
+ ['Ambulatório','PUCPR','Dr. Adriano Morita','2027-06-07','2027-06-20','#2f8f5b'],
+ ['Cardiologia','HE','Dr. Laercio Uemura, Dra. Lorena Borges, Dr. Fábio M. Sekiyama','2027-06-21','2027-07-03','#c0392b']];
+const FER={'2027-03-26':'Sexta-feira Santa','2027-04-21':'Tiradentes','2027-05-01':'Dia do Trabalho','2027-05-27':'Corpus Christi'};
+const DT=[
+ ['Doença arterial obstrutiva periférica','Isquemia arterial aguda','Aneurisma de aorta abdominal','TVP e profilaxia de tromboembolismo','Insuficiência venosa crônica e varizes','Pé diabético','Exame vascular e índice tornozelo-braço'],
+ ['Litíase urinária e cólica renal','Hiperplasia prostática benigna','Câncer de próstata e rastreio','ITU e pielonefrite','Retenção urinária e sondagem vesical','Escroto agudo (torção testicular)','Investigação de hematúria'],
+ ['Avaliação pré-anestésica e classificação ASA','Via aérea e intubação','Indutores, opioides e bloqueadores neuromusculares','Raquianestesia e peridural','Jejum pré-operatório','Monitorização e recuperação pós-anestésica','Complicações (hipertermia maligna, anafilaxia)'],
+ ['Abdome agudo: apendicite, colecistite, obstrução','Hérnias da parede abdominal','Cuidados pré e pós-operatórios','Hidratação e distúrbios hidroeletrolíticos','Trauma e ATLS','Feridas e cicatrização','Hemorragia digestiva'],
+ ['Exame físico ortopédico','Princípios de fraturas e imobilização','Fratura de fêmur proximal no idoso','Lombalgia','Entorse de tornozelo e regras de Ottawa','Síndrome compartimental','Infecções osteoarticulares'],
+ ['Exame neurológico','AVC isquêmico e trombólise','Cefaleias','Epilepsia e estado de mal epiléptico','Rebaixamento de consciência e Glasgow','Neuropatias periféricas','Demências e Parkinson'],
+ ['Lesão renal aguda','Doença renal crônica','Distúrbios do sódio e do potássio','Gasometria e distúrbios acidobásicos','Síndrome nefrótica e nefrítica','Indicações de diálise','Hipertensão secundária'],
+ ['Evolução e prescrição hospitalar','Insuficiência cardíaca descompensada','Pneumonia adquirida na comunidade','Sepse','Diabetes e cetoacidose','DPOC e asma','Anemias'],
+ ['Hipertensão arterial','Diabetes tipo 2 no ambulatório','Dislipidemia','Rastreamentos e prevenção','Doenças da tireoide','Saúde do idoso e polifarmácia','Queixas comuns da atenção primária'],
+ ['ECG básico','Dor torácica','Síndrome coronariana aguda','Insuficiência cardíaca','Fibrilação atrial e anticoagulação','Emergência hipertensiva','Valvopatias']];
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const START=ROT[0][3],END=ROT[9][4];
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const Y=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=d=>add(d,-((d.getDay()+6)%7));
+const fm=s=>{const d=P(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+const diff=(a,b)=>Math.round((P(b)-P(a))/864e5);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+const TODAY=Y(new Date());
+const rotAt=s=>ROT.findIndex(r=>s>=r[3]&&s<=r[4]);
+const endT=(s,h)=>{const[a,b]=s.split(':').map(Number);const m=a*60+b+h*60;return{e:String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),next:m>=1440,days:Math.floor(m/1440)}};
+
+const S={fixos:[
+ {id:'f1',days:[1,2,3,4,5],s:'07:00',e:'13:00',k:'enf',t:'Rodízio (campo de estágio)'},
+ {id:'f2',days:[1,2,3,4,5],s:'19:30',e:'21:30',k:'est',t:'Estudo para residência'},
+ {id:'f3',days:[0],s:'',e:'',k:'desc',t:'Folga'}],plantoes:[],pend:[],metas:{},prep:{}};
+const KEYS=['fixos','plantoes','pend','metas','prep'];
+let col=null,mode='',ready=false,dirtyFx=false;
+const clampW=d=>{const s=Y(d);return s<START?mon(P(START)):s>END?mon(P(END)):mon(d)};
+let view=clampW(new Date());
+let cm=(()=>{const d=P(TODAY<START?START:TODAY>END?END:TODAY);return new Date(d.getFullYear(),d.getMonth(),1)})();
+let prepSel=(()=>{const i=ROT.findIndex(r=>r[3]>TODAY);return i>=0?i:9})(),sel=null,pRot=(()=>{const i=rotAt(TODAY);return i>=0?i:TODAY<START?0:9})(),fDays=[1,2,3,4,5];
+
+const topics=j=>S.prep[j]||DT[j].map((t,i)=>({id:'d'+j+'_'+i,t,done:false}));
+const own=j=>{if(!S.prep[j])S.prep[j]=topics(j).map(x=>({...x}));return S.prep[j]};
+const win=j=>[Y(add(P(ROT[j][3]),-14)),Y(add(P(ROT[j][3]),-1))];
+function rPrep(){
+  $('pc').innerHTML=ROT.map((r,j)=>{const l=topics(j),d=l.filter(x=>x.done).length,pct=l.length?Math.round(d/l.length*100):0;
+    return `<button data-a="prep" data-n="${j}" aria-pressed="${j===prepSel}" style="--c:${r[5]}"><span>${esc(r[0])}</span><span class="mb"><i style="width:${pct}%"></i></span><span class="small mut">${d}/${l.length} temas</span></button>`}).join('');
+  const j=prepSel,r=ROT[j],l=topics(j),d=l.filter(x=>x.done).length,[a,b]=win(j),dd=diff(TODAY,r[3]);
+  const when=dd>14?`Comece a estudar em ${diff(TODAY,a)} dias`:dd>0?`Hora de estudar: faltam ${dd} dias`:r[4]>=TODAY?'Rodízio em andamento':'Rodízio já passou';
+  $('pdv').innerHTML=`<div style="--c:${r[5]}"><div class="big">${esc(r[0])}</div><p style="margin:8px 0 4px"><b>${esc(when)}</b></p><p class="mut small" style="margin:0">Sugestão: estudar de ${fm(a)} a ${fm(b)}. O rodízio vai de ${fm(r[3])} a ${fm(r[4])} (${esc(r[1])}).</p><div class="bar"><i style="width:${l.length?d/l.length*100:0}%;background:${r[5]}"></i></div><p class="small mut" style="margin:0">${d} de ${l.length} temas estudados</p></div>
+  <div><form class="row" id="fPr"><input type="text" id="prT" placeholder="Acrescentar tema" required aria-label="Novo tema"><button class="pri">Adicionar</button></form>
+  <div style="margin-top:6px">${l.map(x=>`<div class="li${x.done?' done':''}"><input type="checkbox" data-a="prDone" data-id="${esc(x.id)}"${x.done?' checked':''} aria-label="Estudado"><div class="tx">${esc(x.t)}</div><button class="x" data-a="prDel" data-id="${esc(x.id)}" aria-label="Apagar">✕</button></div>`).join('')||'<p class="mut small">Nenhum tema.</p>'}</div></div>`;
+}
+function status(msg){const el=$('st');el.querySelector('span').textContent=msg||(mode==='db'?'Salvo na sua conta':mode==='local'?'Salvo neste aparelho':'Carregando seus dados…')}
+const timers={},chain={};
+function save(k){
+  if(mode==='local'){try{localStorage.setItem('internato27',JSON.stringify(S))}catch(e){}status();return}
+  clearTimeout(timers[k]);status('Salvando…');
+  timers[k]=setTimeout(()=>{const v=JSON.parse(JSON.stringify(S[k]));chain[k]=(chain[k]||Promise.resolve()).then(()=>col.doc(k).set({v})).then(()=>status(),()=>status('Não consegui salvar — tente de novo'))},500);
+}
+function mut(k,fn){if(!ready){status('Aguarde, carregando seus dados…');return}fn();save(k);render()}
+
+function evs(ds){
+  const d=P(ds),dow=d.getDay(),out=[];
+  if(FER[ds])out.push({k:'fer',s:'',t:FER[ds],n:'feriado — confira se o serviço funciona'});
+  S.fixos.filter(f=>f.days.includes(dow)).forEach(f=>out.push({k:f.k,s:f.s,e:f.e,t:f.t}));
+  S.plantoes.forEach(p=>{const x=endT(p.s,p.h);
+    if(p.d===ds)out.push({k:'pla',s:p.s,e:x.e+(x.next?' (+1)':''),t:'Plantão '+p.h+'h',n:p.loc});
+    else if(x.next&&diff(p.d,ds)>=1&&diff(p.d,ds)<=x.days&&!(diff(p.d,ds)===x.days&&x.e==='00:00'))out.push({k:'pla',s:'00:00',e:diff(p.d,ds)<x.days?'24:00':x.e,t:'Fim do plantão',n:'começou '+fm(p.d)});});
+  S.pend.filter(p=>p.d===ds&&!p.done).forEach(p=>out.push({k:p.k==='prova'?'prova':'prazo',s:'',t:p.t,n:PK[p.k]}));
+  return out.sort((a,b)=>(a.s||'').localeCompare(b.s||''));
+}
+function alerts(m){
+  const ds=[0,1,2,3,4,5,6].map(i=>Y(add(m,i))),pl=S.plantoes.filter(p=>ds.includes(p.d)).sort((a,b)=>a.d.localeCompare(b.d)),out=[];
+  if(pl.length>=3)out.push(`Semana pesada: ${pl.length} plantões`);
+  for(let i=1;i<pl.length;i++)if(diff(pl[i-1].d,pl[i].d)===1)out.push(`Plantões em dias seguidos: ${fm(pl[i-1].d)} e ${fm(pl[i].d)}`);
+  const pv=S.pend.filter(p=>p.k==='prova'&&!p.done);
+  pl.forEach(p=>pv.forEach(v=>{const g=diff(p.d,v.d);if(g===1)out.push(`Plantão na véspera da prova “${v.t}” (${fm(v.d)})`);else if(g===0)out.push(`Plantão no mesmo dia da prova “${v.t}” (${fm(v.d)})`)}));
+  return out;
+}
+
+function rNow(){
+  const i=rotAt(TODAY);let h;
+  if(TODAY<START)h=`<b>Faltam ${diff(TODAY,START)} dias para começar</b><div class="cdn">1º rodízio: ${ROT[0][0]} (${ROT[0][1]}) a partir de ${fm(START)}</div>`;
+  else if(TODAY>END)h=`<b>Internato do semestre concluído</b><div class="cdn">Último rodízio terminou em ${fm(END)}</div>`;
+  else if(i<0)h=`<b>Entre rodízios</b>`;
+  else{const r=ROT[i],tot=diff(r[3],r[4])+1,dn=diff(r[3],TODAY)+1,nx=ROT[i+1];
+    h=`<b>${r[0]} · ${r[1]}</b><div class="cdn">Dia ${dn} de ${tot} · ${nx?`faltam ${diff(TODAY,nx[3])} dias para ${nx[0]}`:`faltam ${diff(TODAY,END)+1} dias para o fim do semestre`}</div>`}
+  $('now').innerHTML=h;
+}
+function rWeek(){
+  const ds=[0,1,2,3,4,5,6].map(i=>Y(add(view,i))),ri=[...new Set(ds.map(rotAt).filter(i=>i>=0))];
+  $('wkT').innerHTML=`Semana de ${fm(ds[0])} a ${fm(ds[6])}<small>${ri.length?ri.map(i=>esc(ROT[i][0])+' · '+esc(ROT[i][1])).join(' → '):'Fora do período de rodízios'}</small>`;
+  $('wkA').innerHTML=alerts(view).map(a=>`<div class="al">⚠ ${esc(a)}</div>`).join('')+ROT.map((r,j)=>{const[a,b]=win(j);if(b<ds[0]||a>ds[6])return'';const l=topics(j),d=l.filter(x=>x.done).length;return `<div class="info">📚 Preparação para ${esc(r[0])} (começa ${fm(r[3])}): ${d} de ${l.length} temas estudados <button data-a="prep" data-n="${j}" data-go="1" style="min-height:32px;padding:2px 10px;margin-left:6px">Ver temas</button></div>`}).join('');
+  $('week').innerHTML=ds.map(s=>{const e=evs(s),d=P(s);
+    return `<div class="day${s===TODAY?' today':''}${rotAt(s)<0?' off':''}${e.length?'':' empty'}"><div class="dh"><b>${WD[d.getDay()]}</b><span>${fm(s)}</span></div>${e.map(x=>`<div class="ev" style="--c:${T[x.k][1]}"><div class="h">${x.s?esc(x.s):'Dia todo'}${x.s&&x.e?`<small> – ${esc(x.e)}</small>`:''}</div><div class="t">${esc(x.t)}${x.n?`<small>${esc(x.n)}</small>`:''}</div></div>`).join('')||'<div class="mut small none">Livre</div>'}</div>`}).join('');
+}
+function rTl(){
+  const i=rotAt(TODAY);
+  $('tl').innerHTML=ROT.map((r,j)=>`<button class="seg${j===i?' cur':''}${r[4]<TODAY?' past':''}" style="--d:${diff(r[3],r[4])+1};--c:${r[5]}" data-a="rot" data-n="${j}" aria-label="${esc(r[0])}, ${fm(r[3])} a ${fm(r[4])}">${esc(r[0])}<em>${fm(r[3])}–${fm(r[4])}</em></button>`).join('');
+  const r=ROT[pRot];$('tlInfo').textContent=`${r[0]} (${r[1]}), ${fm(r[3])} a ${fm(r[4])} · Preceptoria: ${r[2]}. Toque num rodízio para ir à semana dele.`;
+}
+function rPend(){
+  $('pRot').innerHTML=ROT.map((r,j)=>`<option value="${j}"${j===pRot?' selected':''}>${esc(r[0])}</option>`).join('')+`<option value="-1"${pRot===-1?' selected':''}>Todas</option>`;
+  const l=S.pend.filter(p=>pRot===-1||rotAt(p.d)===pRot).sort((a,b)=>(a.done-b.done)||a.d.localeCompare(b.d));
+  $('pL').innerHTML=l.map(p=>{const late=!p.done&&p.d<TODAY,c=p.k==='prova'?T.prova[1]:T.prazo[1];
+    return `<div class="li${p.done?' done':''}"><input type="checkbox" data-a="pDone" data-id="${esc(p.id)}"${p.done?' checked':''} aria-label="Concluída"><div class="tx"><span class="tag" style="--c:${c}">${esc(PK[p.k]||'')}</span>${esc(p.t)}</div><span class="due${late?' late':''}">${late?'atrasada · ':''}${fm(p.d)}</span><button class="x" data-a="pDel" data-id="${esc(p.id)}" aria-label="Apagar">✕</button></div>`}).join('')||'<p class="mut small">Nenhuma pendência neste rodízio.</p>';
+  if(!$('pD').value){const r=ROT[pRot<0?0:pRot];$('pD').value=TODAY>r[3]&&TODAY<=r[4]?TODAY:r[3]}
+}
+function rMetas(){
+  const k=Y(view),l=S.metas[k]||[],dn=l.filter(m=>m.done).length;
+  $('mW').textContent=`Semana de ${fm(k)} · ${dn} de ${l.length} concluídas`;
+  $('mB').style.width=(l.length?dn/l.length*100:0)+'%';
+  $('mL').innerHTML=l.map(m=>`<div class="li${m.done?' done':''}"><input type="checkbox" data-a="mDone" data-id="${esc(m.id)}"${m.done?' checked':''} aria-label="Concluída"><div class="tx">${esc(m.t)}</div><button class="x" data-a="mDel" data-id="${esc(m.id)}" aria-label="Apagar">✕</button></div>`).join('');
+  const nx=ROT.findIndex(r=>r[3]>Y(view)),sug=[...(nx>=0&&diff(Y(view),ROT[nx][3])<=21?['Estudar 3 temas de '+ROT[nx][0]]:[]),'10h de estudo para residência','150 questões do banco','Revisar os casos do rodízio','3 treinos na academia','1 dia sem nada do internato'].filter(s=>!l.some(m=>m.t===s));
+  $('mS').innerHTML=sug.length?'<span class="mut small" style="align-self:center">Sugestões:</span>'+sug.map(s=>`<button data-a="mSug" data-t="${esc(s)}">+ ${esc(s)}</button>`).join(''):'';
+}
+function rCal(){
+  $('cT').textContent=MO[cm.getMonth()]+' '+cm.getFullYear();
+  const f=mon(cm),cells=[];
+  for(let i=0;i<42;i++){const d=add(f,i),s=Y(d);if(i>=35&&d.getMonth()!==cm.getMonth())break;
+    const ps=S.plantoes.filter(p=>p.d===s),pv=S.pend.some(p=>p.d===s&&p.k==='prova'&&!p.done),out=d.getMonth()!==cm.getMonth();
+    cells.push(`<button class="cd${out?' out':''}${ps.length?' pl':''}${ps.some(p=>p.id===sel)?' sel':''}" data-a="day" data-d="${s}"${out?' tabindex="-1" aria-hidden="true"':''}>${d.getDate()}${ps.map(p=>`<small>${esc(p.s)} · ${p.h}h</small>`).join('')}${pv?'<small class="pv">prova</small>':''}</button>`)}
+  $('cal').innerHTML=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(w=>`<div class="wd">${w}</div>`).join('')+cells.join('');
+  const p=S.plantoes.find(x=>x.id===sel);
+  $('ed').innerHTML=p?`<div class="ed"><b>Plantão de ${fm(p.d)}</b><div class="row" style="margin-top:8px"><label>Data (mover)<input type="date" data-f="d" value="${esc(p.d)}"></label><label>Início<input type="time" data-f="s" value="${esc(p.s)}"></label><label>Horas<input type="number" min="1" max="36" data-f="h" value="${esc(p.h)}" style="width:90px"></label><label>Local<input type="text" data-f="loc" value="${esc(p.loc||'')}"></label></div><div class="row" style="margin-top:8px"><button data-a="plDel">Apagar plantão</button><button data-a="plClose">Fechar</button></div></div>`:'';
+}
+function rHv(){
+  const out=[];for(let m=mon(P(START));Y(m)<=END;m=add(m,7)){const a=alerts(m);if(a.length)out.push(`<div class="li"><div class="tx"><b>${fm(Y(m))} a ${fm(Y(add(m,6)))}</b><div class="small mut">${a.map(esc).join(' · ')}</div></div><button data-a="goW" data-d="${Y(m)}">Ver</button></div>`)}
+  $('hv').innerHTML=out.join('')||'<p class="mut small">Nenhuma semana pesada por enquanto. Os alertas aparecem quando você marcar plantões e provas.</p>';
+}
+function rFx(){
+  $('fD').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-a="fDay" data-n="${d}" aria-pressed="${fDays.includes(d)}" style="${fDays.includes(d)?'background:var(--dom);color:#fff':''};padding:6px 10px">${WD[d]}</button>`).join('');
+  if(!$('fK').options.length)$('fK').innerHTML=['enf','amb','pla','aula','est','acad','desc'].map(k=>`<option value="${k}">${T[k][0]}</option>`).join('');
+  const dl=ds=>{const s=[1,2,3,4,5,6,0].filter(d=>ds.includes(d));return s.join()==='1,2,3,4,5'?'Seg a Sex':s.map(d=>WD[d]).join(', ')};
+  $('fL').innerHTML=S.fixos.map(f=>`<div class="li"><span class="tag nw" style="--c:${T[f.k][1]}">${T[f.k][0]}</span><div class="tx">${esc(f.t)}<div class="small mut">${dl(f.days)} · ${f.s?esc(f.s)+'–'+esc(f.e):'dia todo'}</div></div><button class="x" data-a="fDel" data-id="${esc(f.id)}" aria-label="Apagar">✕</button></div>`).join('')||'<p class="mut small">Nenhum horário fixo.</p>';
+  $('fxN').hidden=dirtyFx;
+}
+function render(){rNow();rWeek();rTl();rPrep();rPend();rMetas();rCal();rHv();rFx();
+  $('leg').innerHTML=Object.values(T).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join('')}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,id=b.dataset.id;
+  if(a==='wk'){view=add(view,7*n);render()}
+  else if(a==='wk0'){view=clampW(new Date());render()}
+  else if(a==='rot'){pRot=n;prepSel=n;view=mon(P(ROT[n][3]));const d=P(ROT[n][3]);cm=new Date(d.getFullYear(),d.getMonth(),1);$('pD').value='';render()}
+  else if(a==='goW'){view=P(b.dataset.d);render();$('week').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='cm'){cm=new Date(cm.getFullYear(),cm.getMonth()+n,1);render()}
+  else if(a==='day'){const s=b.dataset.d,ex=S.plantoes.find(p=>p.d===s);
+    if(ex){sel=sel===ex.id?null:ex.id;render()}
+    else mut('plantoes',()=>{const p={id:uid(),d:s,s:$('dS').value||'19:00',h:+$('dH').value||12,loc:$('dL').value.trim()};S.plantoes.push(p);sel=p.id})}
+  else if(a==='plDel')mut('plantoes',()=>{S.plantoes=S.plantoes.filter(p=>p.id!==sel);sel=null})
+  else if(a==='plClose'){sel=null;render()}
+  else if(a==='pDel')mut('pend',()=>{S.pend=S.pend.filter(p=>p.id!==id)})
+  else if(a==='mDel')mut('metas',()=>{const k=Y(view);S.metas[k]=(S.metas[k]||[]).filter(m=>m.id!==id)})
+  else if(a==='mSug')mut('metas',()=>{const k=Y(view);(S.metas[k]=S.metas[k]||[]).push({id:uid(),t:b.dataset.t,done:false})})
+  else if(a==='copyM')mut('metas',()=>{const k=Y(view),pv=S.metas[Y(add(view,-7))]||[],cur=S.metas[k]=S.metas[k]||[];pv.forEach(m=>{if(!cur.some(c=>c.t===m.t))cur.push({id:uid(),t:m.t,done:false})})})
+  else if(a==='prep'){prepSel=n;render();if(b.dataset.go)$('pc').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(a==='prDel')mut('prep',()=>{S.prep[prepSel]=own(prepSel).filter(x=>x.id!==id)})
+  else if(a==='bkOut'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='agenda-internato-backup-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('bkMsg').textContent='Backup baixado.'}
+  else if(a==='bkPick')$('bkIn').click()
+  else if(a==='fDay'){fDays=fDays.includes(n)?fDays.filter(d=>d!==n):[...fDays,n];rFx()}
+  else if(a==='fDel')mut('fixos',()=>{S.fixos=S.fixos.filter(f=>f.id!==id);dirtyFx=true})
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.a==='prDone')mut('prep',()=>{const x=own(prepSel).find(y=>y.id===t.dataset.id);if(x)x.done=t.checked});
+  else if(t.dataset.a==='pDone')mut('pend',()=>{const p=S.pend.find(x=>x.id===t.dataset.id);if(p)p.done=t.checked});
+  else if(t.dataset.a==='mDone')mut('metas',()=>{const m=(S.metas[Y(view)]||[]).find(x=>x.id===t.dataset.id);if(m)m.done=t.checked});
+  else if(t.id==='pRot'){pRot=+t.value;$('pD').value='';render()}
+  else if(t.dataset.f&&sel)mut('plantoes',()=>{const p=S.plantoes.find(x=>x.id===sel);if(!p)return;const f=t.dataset.f;
+    if(f==='d'&&t.value){p.d=t.value;const d=P(p.d);cm=new Date(d.getFullYear(),d.getMonth(),1)}else if(f==='h')p.h=Math.max(1,Math.min(36,+t.value||12));else if(f==='s'&&t.value)p.s=t.value;else if(f==='loc')p.loc=t.value.trim()});
+});
+$('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!Array.isArray(d.fixos))throw 0;KEYS.forEach(k=>{if(d[k]!=null)S[k]=d[k]});dirtyFx=true;KEYS.forEach(save);render();$('bkMsg').textContent='Backup restaurado.'}catch(err){$('bkMsg').textContent='Esse arquivo não parece um backup da agenda.'}e.target.value=''});
+$('fP').addEventListener('submit',e=>{e.preventDefault();const t=$('pT').value.trim(),d=$('pD').value;if(!t||!d)return;
+  mut('pend',()=>{S.pend.push({id:uid(),t,k:$('pK').value,d,done:false});$('pT').value=''})});
+document.addEventListener('submit',e=>{if(e.target.id!=='fPr')return;e.preventDefault();const t=$('prT').value.trim();if(!t)return;mut('prep',()=>{own(prepSel).push({id:uid(),t,done:false})})});
+$('fM').addEventListener('submit',e=>{e.preventDefault();const t=$('mT').value.trim();if(!t)return;
+  mut('metas',()=>{const k=Y(view);(S.metas[k]=S.metas[k]||[]).push({id:uid(),t,done:false});$('mT').value=''})});
+$('fF').addEventListener('submit',e=>{e.preventDefault();const t=$('fT').value.trim();if(!t||!fDays.length){status('Escolha pelo menos um dia');return}
+  mut('fixos',()=>{S.fixos.push({id:uid(),days:[...fDays],s:$('fS').value,e:$('fE').value,k:$('fK').value,t});$('fT').value='';dirtyFx=true})});
+
+function local(){if(ready)return;mode='local';try{const r=localStorage.getItem('internato27');if(r)Object.assign(S,JSON.parse(r))}catch(e){}ready=true;status();render()}
+async function boot(){
+  const tm=setTimeout(local,10000);
+  try{if(!window.claude||!window.claude.use)throw 0;
+    const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!u)throw 0;
+    col=db.collection('data/users/'+(await u.id()));
+    const get=async k=>{let s=await col.doc(k).get();if(!s.exists&&s.metadata&&s.metadata.fromCache){await new Promise(r=>setTimeout(r,1500));s=await col.doc(k).get()}return s};
+    const sn=await Promise.all(KEYS.map(get));clearTimeout(tm);if(ready)return;
+    sn.forEach((s,i)=>{if(s.exists){const v=s.data().v;if(v!=null){S[KEYS[i]]=JSON.parse(JSON.stringify(v));if(KEYS[i]==='fixos')dirtyFx=true}}});
+    mode='db';ready=true;status();render();
+  }catch(e){clearTimeout(tm);local()}
+}
+render();boot();
+}
+</script>
+</body>
+</html>
